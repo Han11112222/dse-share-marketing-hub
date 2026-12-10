@@ -1,4 +1,5 @@
 import html
+import re
 import pandas as pd
 import streamlit as st
 
@@ -8,12 +9,20 @@ import streamlit as st
 APP_TITLE = "DSE _ Share Marketing Hub"
 APP_SUBTITLE = "경영전략본부 공유용 웹앱 모음"
 
-SHEET_ID = "1Fzq8hkZAE9cyCjzu_S_HbpOyEALttLuDB2uPIkvGPZs"
-SHEET_GID = "0"
-SHEET_URL = (
-    f"https://docs.google.com/spreadsheets/d/{SHEET_ID}/export"
-    f"?format=csv&gid={SHEET_GID}"
-)
+# ▼ 구글 시트를 열고 주소창의 URL 전체를 복사해서 아래 따옴표 안에 붙여넣으세요.
+SHEET_LINK = "https://docs.google.com/spreadsheets/d/1Fzq8hkZAE9cyCjzu_S_HbpOyEALttLuDB2uPIkvGPZs/edit?gid=0#gid=0"
+
+
+def build_csv_url(sheet_link: str) -> str:
+    """시트 URL에서 ID와 gid를 뽑아 CSV 내보내기 주소를 만든다."""
+    id_match = re.search(r"/d/([a-zA-Z0-9_-]+)", sheet_link)
+    sheet_id = id_match.group(1) if id_match else sheet_link.strip()
+    gid_match = re.search(r"gid=(\d+)", sheet_link)
+    gid = gid_match.group(1) if gid_match else "0"
+    return f"https://docs.google.com/spreadsheets/d/{sheet_id}/export?format=csv&gid={gid}"
+
+
+SHEET_URL = build_csv_url(SHEET_LINK)
 
 st.set_page_config(layout="wide", page_title=APP_TITLE, page_icon="🔥")
 
@@ -127,9 +136,14 @@ def get_data():
         return df, None
 
     except Exception as e:
-        return BACKUP_DATA, (
-            f"⚠️ 시트를 불러오지 못했습니다. 공유 설정(링크가 있는 모든 사용자 - 뷰어)을 확인해주세요. ({e})"
-        )
+        msg = str(e)
+        if "404" in msg:
+            hint = "시트 주소(ID)가 올바른지 확인해주세요. 구글 시트 주소창의 URL 전체를 SHEET_LINK에 붙여넣으세요."
+        elif "401" in msg or "403" in msg:
+            hint = "공유 설정을 '링크가 있는 모든 사용자 - 뷰어'로 바꿔주세요."
+        else:
+            hint = "시트 주소와 공유 설정을 확인해주세요."
+        return BACKUP_DATA, f"⚠️ 시트를 불러오지 못했습니다. {hint} ({msg})"
 
 
 def make_stars(value):

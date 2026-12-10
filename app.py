@@ -9,8 +9,8 @@ import streamlit as st
 APP_TITLE = "DSE _ Share Marketing Hub"
 APP_SUBTITLE = "경영전략본부 공유용 웹앱 모음"
 
-# ▼ 구글 시트를 열고 주소창의 URL 전체를 복사해서 아래 따옴표 안에 붙여넣으세요.
-SHEET_LINK = "https://docs.google.com/spreadsheets/d/1Fzq8hkZAE9cyCjzu_S_HbpOyEALttLuDB2uPIkvGPZs/edit?gid=0#gid=0"
+# 구글 시트 주소창의 URL 전체를 붙여넣으세요.
+SHEET_LINK = "https://docs.google.com/spreadsheets/d/1Fzq8hkZAE9cyCjzu_S_HbpOyEALttLuDB2uPlkvGPZs/edit?gid=0#gid=0"
 
 
 def build_csv_url(sheet_link: str) -> str:
